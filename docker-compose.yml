@@ -1,0 +1,59 @@
+version: "3.8"
+
+services:
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - ./alert_rules.yml:/etc/prometheus/alert_rules.yml
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      # - "--web.route-prefix=/prom"
+      - "--web.enable-lifecycle"
+    ports:
+      - "8011:9090"
+    networks:
+      - monitoring
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning
+      - ./grafana/data:/var/lib/grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    ports:
+      - "8012:3000"
+    networks:
+      - monitoring
+
+  blackbox_exporter:
+    image: prom/blackbox-exporter:latest
+    container_name: blackbox_exporter
+    ports:
+      - "9115:9115"
+    networks:
+      - monitoring
+    volumes:
+      - ./blackbox.yml:/etc/blackbox_exporter/config.yml
+
+  alertmanager:
+    image: prom/alertmanager:latest
+    container_name: alertmanager
+    volumes:
+      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+    ports:
+      - "9093:9093"
+    networks:
+      - monitoring
+
+networks:
+  monitoring:
+    driver: bridge
+
+#curl -X POST -H "Content-Type: application/json" -d '{"content": "VM กลับมายังนิ"}' https://discord.com/api/webhooks/1308471807740739588/0BdRDtBryI8VO1N_r0taYadA_v8zQ6wU4WLgOgLgUcSdh8j329ZsLXBEo1Iqny8CHDJF    

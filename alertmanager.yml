@@ -1,0 +1,17 @@
+global:
+  resolve_timeout: 5m
+
+templates:
+- /etc/alertmanager/template/*.tmpl
+
+route:
+  group_wait: 10s
+  group_interval: 10s
+  repeat_interval: 5s
+  receiver: discord
+
+receivers:
+- name: discord
+  discord_configs:
+  - webhook_url: https://discord.com/api/webhooks/1336196064188960778/hhbEQ8yqtT_gEWAALVIhP8dorun65I-Ajy8TghaQ7vIFMLEZEewr88wGDZrwAGEcDP3R
+    send_resolved: true

@@ -1,0 +1,60 @@
+groups:
+- name: system_alerts
+  rules:
+  # Alert: High CPU Usage
+  - alert: HighCPUUsage
+    expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[1m])) * 100) >  80
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "🚨 High CPU usage detected on {{ $labels.instance }}"
+      description: "💻 CPU usage is above 80% on instance {{ $labels.instance }}. Current value: {{ $value | printf \"%.2f\" }}%" #content: "🔥 CPU ใช้งานเยอะ เกิน 80 %  " 
+
+  # Alert: High RAM Usage
+  - alert: HighRAMUsage
+    expr: (node_memory_MemTotal_bytes - node_memory_MemAvailable_bytes) / node_memory_MemTotal_bytes * 100 > 80
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "🚨 High RAM usage detected on {{ $labels.instance }}"
+      description: "💾 RAM usage is above 80% on instance {{ $labels.instance }}. Current value: {{ $value | printf \"%.2f\" }}%" #content: "💡 RAM ใชง้นเยอะ"
+
+  # Alert: High Disk Usage
+  - alert: HighDiskUsage
+    expr: (node_filesystem_size_bytes{fstype!="tmpfs"} - node_filesystem_free_bytes{fstype!="tmpfs"}) / node_filesystem_size_bytes{fstype!="tmpfs"} * 100 > 80
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "🚨 High Disk usage detected on {{ $labels.instance }}"
+      description: "💽 Disk usage is above 80% on {{ $labels.instance }}. Current value: {{ $value | printf \"%.2f\" }}%" #content: "💥 Disk จะเต็มแล้วโว้ยยยย เพิ่มหน่อยยยยยยย!!!"
+
+- name: blackbox_alerts
+  rules:
+  # Alert: Target Down
+  - alert: TargetDown
+    expr: probe_success == 0
+    for: 1m
+    labels:
+      severity: critical
+    annotations:
+      summary: "⚠️ Target is down: {{ $labels.instance }}"
+      description: "❌ The blackbox target {{ $labels.instance }} is not responding. Please check immediately." #time: "{{ $value | humanizeTimestamp }}" 
+      time: |
+        {{ range .Alerts }}
+        {{ println "Alert started at: " .StartsAt }}
+        {{ println "Current Time: " .StartsAt | humanizeTimestamp }}
+        {{ end }}
+
+- name: node_down_alerts
+  rules:
+  - alert: VMDown
+    expr: up{job="node_exporter"} == 0
+    for: 5s
+    labels:
+      severity: critical
+    annotations:
+      summary: "🚨 VM Down Detected: {{ $labels.instance }}"
+      description: "The VM with instance {{ $labels.instance }} is down and not responding for over 1 minute." #content: "❌ Please check the VM at {{ $labels.instance }} immediately!"
