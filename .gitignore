@@ -1,0 +1,8 @@
+# local secrets
+.env
+
+# grafana runtime state (now a named docker volume)
+grafana/data/
+
+# downloaded / generated dashboard JSON (fetched by provision.sh)
+grafana/provisioning/dashboards/node-exporter-24784.json

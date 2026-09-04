@@ -1,0 +1,6 @@
+[
+  {
+    "targets": ["CHANGE_ME:9100"],
+    "labels": { "hostname": "CHANGE_ME" }
+  }
+]

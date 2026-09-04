@@ -1,54 +1,48 @@
-version: "3.8"
+name: monitor-alert
 
 services:
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v3.1.0
     container_name: prometheus
+    restart: unless-stopped
     volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml
-      - ./alert_rules.yml:/etc/prometheus/alert_rules.yml
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./targets:/etc/prometheus/targets:ro
+      - prometheus-data:/prometheus
     command:
       - --config.file=/etc/prometheus/prometheus.yml
-      # - "--web.route-prefix=/prom"
-      - "--web.enable-lifecycle"
+      - --web.enable-lifecycle
     ports:
       - "8011:9090"
     networks:
       - monitoring
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:13.2.1
     container_name: grafana
+    restart: unless-stopped
     volumes:
-      - ./grafana/provisioning:/etc/grafana/provisioning
-      - ./grafana/data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
     environment:
       - GF_SECURITY_ADMIN_USER=admin
       - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
     ports:
       - "8012:3000"
     networks:
       - monitoring
+    depends_on:
+      - prometheus
 
-  blackbox_exporter:
-    image: prom/blackbox-exporter:latest
-    container_name: blackbox_exporter
-    ports:
-      - "9115:9115"
-    networks:
-      - monitoring
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    container_name: uptime-kuma
+    restart: always
     volumes:
-      - ./blackbox.yml:/etc/blackbox_exporter/config.yml
-
-  alertmanager:
-    image: prom/alertmanager:latest
-    container_name: alertmanager
-    volumes:
-      - ./alertmanager.yml:/etc/alertmanager/alertmanager.yml
-    command:
-      - --config.file=/etc/alertmanager/alertmanager.yml
+      - uptime-kuma:/app/data
     ports:
-      - "9093:9093"
+      - "3001:3001"
     networks:
       - monitoring
 
@@ -56,4 +50,7 @@ networks:
   monitoring:
     driver: bridge
 
-#curl -X POST -H "Content-Type: application/json" -d '{"content": "VM กลับมายังนิ"}' https://discord.com/api/webhooks/1308471807740739588/0BdRDtBryI8VO1N_r0taYadA_v8zQ6wU4WLgOgLgUcSdh8j329ZsLXBEo1Iqny8CHDJF    
+volumes:
+  prometheus-data:
+  grafana-data:
+  uptime-kuma:

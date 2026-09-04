@@ -2,66 +2,22 @@ global:
   scrape_interval: 15s
   evaluation_interval: 15s
 
-alerting:
-  alertmanagers:
-  - static_configs:
-    - targets: [ 'alertmanager:9093' ]
-
 scrape_configs:
 - job_name: 'node_exporter'
-  static_configs:
-  - targets:
-    - '192.168.233.2:9100'
-    labels:
-      hostname: 'Internal_Webinar_DB_Ubuntu16.04'
-  - targets:
-    - '192.168.233.101:9100'
-    labels:
-      hostname: 'Internal_Webinar_Proxy-01_Ubuntu16.04'
-  - targets:
-    - '192.168.233.1:9100'
-    labels:
-      hostname: 'Internal_Webinar_WebApp_Ubuntu16.04'
-  - targets:
-    - '192.168.233.3:9100'
-    labels:
-      hostname: 'Internal_Webinar_WebApp-03_Ubuntu16.04'
-  - targets:
-    - '192.168.233.4:9100'
-    labels:
-      hostname: 'Internal_Webinar_WebApp-04_Ubuntu16.04'
+  file_sd_configs:
+  - files:
+    - /etc/prometheus/targets/node_exporter.json
+    refresh_interval: 30s
 
-- job_name: 'blackbox'
-  metrics_path: /probe
-  params:
-    module: [ http_2xx ]
-  static_configs:
-  - targets:
-    - 'https://vmp.one.th'
-    - 'https://one-ecosystem.id.th/api/-/health'
-    - 'https://make.one.th'
-  relabel_configs:
-  - source_labels: [ __address__ ]
-    target_label: __param_target
-  - source_labels: [ __param_target ]
-    target_label: instance
-  - target_label: __address__
-    replacement: blackbox_exporter:9115
-
-# - job_name: 'blackbox_http_40x'
-#   metrics_path: /probe
-#   params:
-#     module: [ http_40x ]
-#   static_configs:
-#   - targets:
-#     - https://example.com/login # URL ที่คุณต้องการตรวจสอบ
-#   relabel_configs:
-#   - source_labels: [ __address__ ]
-#     target_label: __param_target
-#   - source_labels: [ __param_target ]
-#     target_label: instance
-#   - target_label: __address__
-#     replacement: blackbox_exporter:9115
-
-rule_files:
-- "alert_rules.yml"
+# ---------------------------------------------------------------------------
+# node_exporter targets live in targets/node_exporter.json (file_sd).
+# Edit that file to add/remove hosts — no need to touch this file or restart
+# Prometheus (picked up every 30s).
+#
+# Previous hard-coded targets (kept for reference):
+#   192.168.233.2:9100    hostname: Internal_Webinar_DB_Ubuntu16.04
+#   192.168.233.101:9100  hostname: Internal_Webinar_Proxy-01_Ubuntu16.04
+#   192.168.233.1:9100    hostname: Internal_Webinar_WebApp_Ubuntu16.04
+#   192.168.233.3:9100    hostname: Internal_Webinar_WebApp-03_Ubuntu16.04
+#   192.168.233.4:9100    hostname: Internal_Webinar_WebApp-04_Ubuntu16.04
+# ---------------------------------------------------------------------------
